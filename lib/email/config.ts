@@ -1,5 +1,6 @@
 import { BRAND } from "@/lib/brand";
 import { BUSINESS } from "@/lib/business";
+import { formatPhone } from "@/lib/email/render";
 
 /**
  * Sender/reply addressing for transactional email.
@@ -45,7 +46,7 @@ export function canReceiveReplies(): boolean {
  */
 export function contactSentence(): string {
   if (BUSINESS.phone) {
-    return `call us on ${BUSINESS.phone} or reply in your portal — we'll sort it out.`;
+    return `call us on ${formatPhone(BUSINESS.phone)} or reply in your portal — we'll sort it out.`;
   }
   return canReceiveReplies()
     ? "just reply to this email — we'll sort it out."
@@ -61,7 +62,10 @@ export function contactSentence(): string {
  */
 export function signature(): { from: string; contacts: string[] } {
   const contacts: string[] = [];
-  if (BUSINESS.phone) contacts.push(BUSINESS.phone);
+  // Grouped, not a bare ten-digit run: this is the number a customer reads
+  // off a screen and dials, and it appears on every customer email we send.
+  const phone = formatPhone(BUSINESS.phone);
+  if (phone) contacts.push(phone);
   if (REPLY_TO) contacts.push(REPLY_TO);
   contacts.push(BRAND.domain);
   return { from: `The ${BRAND.name} team`, contacts };

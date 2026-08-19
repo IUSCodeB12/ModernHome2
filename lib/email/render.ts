@@ -25,8 +25,23 @@ export type Fact = { label: string; value: string | null };
 
 export type Block =
   | { kind: "heading"; text: string }
+  /** Small brass label above a heading, echoing the site's section eyebrows. */
+  | { kind: "eyebrow"; text: string }
   | { kind: "para"; text: string }
   | { kind: "facts"; rows: Fact[] }
+  /**
+   * A figure that deserves its own panel, with its caveat beside it rather
+   * than in small print at the foot of the mail. An estimate footnoted three
+   * paragraphs below the number is a caveat the reader has already scrolled
+   * past by the time it matters.
+   */
+  | { kind: "highlight"; label: string; value: string; caveat?: string }
+  /**
+   * "What happens next", numbered. Replaces the vaguest sentence a
+   * transactional email can carry — "someone will be in touch shortly" — with
+   * the actual sequence, so the reader knows what they are waiting for.
+   */
+  | { kind: "steps"; title: string; items: string[] }
   /** Quieter secondary text — reasons, caveats, small print. */
   | { kind: "note"; text: string };
 
@@ -46,16 +61,26 @@ function parseDate(iso: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** Cents → "$340.00". Rejects NaN/Infinity, which would render "$NaN". */
+/**
+ * Cents → "$340", or "$412.50" when there are cents to show.
+ *
+ * Matches `formatAud`, which is what every figure on the site renders through.
+ * The email used to force two decimals, so the same job was "$290.00 – $390.00"
+ * in the inbox and "$290 – $390" on the page — and trailing zeroes make an
+ * indicative estimate read like a settled invoice.
+ *
+ * Rejects NaN/Infinity, which would render "$NaN".
+ */
 export function money(cents: number | null | undefined): string | null {
   if (typeof cents !== "number" || !Number.isFinite(cents)) return null;
+  const whole = cents % 100 === 0;
   return `$${(cents / 100).toLocaleString("en-AU", {
-    minimumFractionDigits: 2,
+    minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
-/** A quoted range → "$280.00 – $400.00". Null unless both ends are real. */
+/** A quoted range → "$280 – $400". Null unless both ends are real. */
 export function moneyRange(
   lowCents: number | null | undefined,
   highCents: number | null | undefined
@@ -64,6 +89,27 @@ export function moneyRange(
   const high = money(highCents);
   if (!low || !high) return null;
   return low === high ? low : `${low} – ${high}`;
+}
+
+/**
+ * "0469361869" → "0469 361 869".
+ *
+ * A ten-digit run is hard to read back correctly off a screen, and this number
+ * is the one channel that reaches a human. Left alone if it isn't a plain
+ * ten-digit mobile — a landline or an already-spaced number is returned as-is
+ * rather than regrouped into something wrong.
+ */
+export function formatPhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, "");
+  if (!/^04\d{8}$/.test(digits)) return raw;
+  return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+}
+
+/** ISO → "Friday", for referring to a slot without repeating the full window. */
+export function weekdayOf(iso: unknown): string | null {
+  const d = parseDate(iso);
+  return d ? formatInTimeZone(d, BUSINESS_TIME_ZONE, "EEEE") : null;
 }
 
 /** ISO → "Tuesday 19 Aug, 9:00am" in Melbourne time. */
@@ -110,10 +156,46 @@ function htmlBlock(block: Block): string {
   switch (block.kind) {
     case "heading":
       return `<h1 style="margin:0 0 12px;font-size:21px;font-weight:600;letter-spacing:-0.01em;color:#1c1917">${escapeHtml(block.text)}</h1>`;
+    case "eyebrow":
+      return `<p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#a07d28">${escapeHtml(block.text)}</p>`;
     case "para":
       return `<p style="margin:0 0 12px">${escapeHtml(block.text)}</p>`;
     case "note":
       return `<p style="margin:0 0 12px;font-size:13px;color:#78716c">${escapeHtml(block.text)}</p>`;
+    case "highlight":
+      return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:4px 0 16px;background:#fbf7ec;border:1px solid #efe6d0;border-radius:12px">
+        <tr>
+          <td style="padding:14px 16px;vertical-align:middle">
+            <div style="font-size:13px;color:#8a7a3f">${escapeHtml(block.label)}</div>
+            <div style="font-size:23px;font-weight:700;color:#1c1917;margin-top:2px">${escapeHtml(block.value)}</div>
+          </td>
+          ${
+            block.caveat
+              ? `<td align="right" style="padding:14px 16px 14px 8px;vertical-align:middle;font-size:12px;line-height:1.45;color:#8a7a3f;width:44%">${escapeHtml(block.caveat)}</td>`
+              : ""
+          }
+        </tr>
+      </table>`;
+    case "steps": {
+      const items = block.items.filter((i) => i?.trim());
+      if (!items.length) return "";
+      // Numbers are drawn as a table cell rather than an <ol>: Outlook resets
+      // list styling unpredictably, and a numbered list that loses its numbers
+      // reads as three unconnected sentences.
+      const rows = items
+        .map(
+          (item, i) =>
+            `<tr>
+              <td valign="top" style="width:26px;padding:0 6px 12px 0">
+                <div style="width:20px;height:20px;border-radius:10px;background:#1c1917;color:#fbf7ec;font-size:11px;font-weight:700;text-align:center;line-height:20px">${i + 1}</div>
+              </td>
+              <td style="padding:0 0 12px;font-size:14px;line-height:1.5;color:#44403c">${escapeHtml(item)}</td>
+            </tr>`
+        )
+        .join("");
+      return `<p style="margin:16px 0 12px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#78716c">${escapeHtml(block.title)}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 8px">${rows}</table>`;
+    }
     case "facts": {
       const rows = knownRows(block.rows);
       if (!rows.length) return "";
@@ -133,6 +215,8 @@ function textBlock(block: Block): string | null {
   switch (block.kind) {
     case "heading":
       return `${block.text}\n${"=".repeat(block.text.length)}`;
+    case "eyebrow":
+      return block.text.toUpperCase();
     case "para":
     case "note":
       return block.text;
@@ -140,6 +224,13 @@ function textBlock(block: Block): string | null {
       const rows = knownRows(block.rows);
       if (!rows.length) return null;
       return rows.map((r) => `${r.label}: ${r.value}`).join("\n");
+    }
+    case "highlight":
+      return `${block.label}: ${block.value}${block.caveat ? `\n(${block.caveat})` : ""}`;
+    case "steps": {
+      const items = block.items.filter((i) => i?.trim());
+      if (!items.length) return null;
+      return `${block.title.toUpperCase()}\n${items.map((s, i) => `${i + 1}. ${s}`).join("\n")}`;
     }
   }
 }

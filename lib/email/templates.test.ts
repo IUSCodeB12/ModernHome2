@@ -117,11 +117,15 @@ describe("formatters", () => {
   });
 
   it("format money and windows in AU conventions", () => {
+    // Cents only when there are cents — matching `formatAud`, which every
+    // figure on the site renders through. Trailing ".00" made an indicative
+    // estimate read like a settled invoice.
     expect(money(41250)).toBe("$412.50");
-    expect(money(0)).toBe("$0.00");
-    expect(moneyRange(28000, 40000)).toBe("$280.00 – $400.00");
-    // A zero-width range reads as one price, not "$280.00 – $280.00".
-    expect(moneyRange(28000, 28000)).toBe("$280.00");
+    expect(money(29000)).toBe("$290");
+    expect(money(0)).toBe("$0");
+    expect(moneyRange(28000, 40000)).toBe("$280 – $400");
+    // A zero-width range reads as one price, not "$280 – $280".
+    expect(moneyRange(28000, 28000)).toBe("$280");
   });
 
   it("renders the slot window in Melbourne time, not UTC", () => {
@@ -250,17 +254,60 @@ describe("audience routing", () => {
 });
 
 describe("the enquiry acknowledgement", () => {
-  it("thanks the customer and says how they'll be contacted", () => {
+  it("leads with the estimate rather than a third thank-you", () => {
+    // The subject, the heading and the opening sentence all used to say
+    // "thank you for your enquiry", so the first thirty words carried nothing
+    // the subject line hadn't already said twice.
     const { subject, text } = build("quote_received", FULL);
-    expect(subject.toLowerCase()).toContain("thank you");
-    expect(text).toContain("Thank you for your interest");
-    expect(text).toMatch(/one of our team will be in touch/i);
+    expect(subject).toContain("$280 – $400");
+    expect(subject.toLowerCase()).not.toContain("thank you for your");
+    expect(text).not.toMatch(/one of our team will be in touch/i);
+  });
+
+  it("commits to the same turnaround the portal promises", () => {
+    const { text } = build("quote_received", FULL);
+    expect(text).toMatch(/within one business day/i);
+  });
+
+  it("tells the customer their window is held, and lays out what happens next", () => {
+    const { text } = build("quote_received", FULL);
+    expect(text).toMatch(/held for you/i);
+    expect(text).toMatch(/WHAT HAPPENS NEXT/);
+    expect(text).toMatch(/^1\. /m);
+    expect(text).toMatch(/^3\. /m);
+    expect(text).toMatch(/nothing is charged until you accept/i);
+  });
+
+  it("carries a reference the customer can quote on the phone", () => {
+    const { text } = buildEmail("quote_received", {
+      service: "TV mounting",
+      estimateLowCents: 28000,
+      estimateHighCents: 40000,
+      slotStart: START,
+      slotEnd: END,
+      reference: "AS-7EB311",
+    });
+    expect(text).toContain("AS-7EB311");
+  });
+
+  it("drops the held-window line when no slot was picked", () => {
+    // Nothing was reserved, so there is nothing to reassure them about — the
+    // line has to disappear rather than promise a window that doesn't exist.
+    const { text } = buildEmail("quote_received", {
+      service: "TV mounting",
+      estimateLowCents: 28000,
+      estimateHighCents: 40000,
+    });
+    expect(text).not.toMatch(/held for you/i);
+    expect(text).toMatch(/within one business day/i);
   });
 
   it("offers the business phone when there is one", () => {
     const { text } = build("quote_received", FULL);
     if (BUSINESS.phone) {
-      expect(text).toContain(BUSINESS.phone);
+      // Grouped for reading aloud, so assert on the digits rather than the
+      // exact spacing — the number must be present, however it's set.
+      expect(text.replace(/\s/g, "")).toContain(BUSINESS.phone.replace(/\s/g, ""));
     } else {
       // No number on file must degrade to the portal, never to a blank gap.
       expect(text).toMatch(/portal/i);

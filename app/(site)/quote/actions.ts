@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { addMinutes, isBefore } from "date-fns";
 import { calculateDepositCents, calculateEstimate, type Answers } from "@/lib/quote/estimate";
+import { jobReference } from "@/lib/quote/reference";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import { isCustomService } from "@/lib/services/custom";
@@ -188,10 +189,13 @@ export async function submitQuoteRequest(
   };
   const ids = { bookingId: booking.id, quoteRequestId: quoteRequest.id };
   await Promise.all([
-    notifyCustomer(admin, user.id, "quote_received", emailData, {
-      ...ids,
-      dedupeKey: `quote_received:${quoteRequest.id}`,
-    }),
+    notifyCustomer(
+      admin,
+      user.id,
+      "quote_received",
+      { ...emailData, reference: jobReference(quoteRequest.id) },
+      { ...ids, dedupeKey: `quote_received:${quoteRequest.id}` }
+    ),
     notifyAdmin(
       admin,
       "admin_new_quote",

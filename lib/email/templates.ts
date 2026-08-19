@@ -1,8 +1,10 @@
 import {
   dateTime,
+  formatPhone,
   money,
   moneyRange,
   slotWindow,
+  weekdayOf,
   type Block,
   type Cta,
 } from "@/lib/email/render";
@@ -32,6 +34,8 @@ export type TemplatePayloads = {
     estimateHighCents?: number | null;
     slotStart?: string | null;
     slotEnd?: string | null;
+    /** Short job reference the customer can quote on the phone. */
+    reference?: string | null;
   };
   quote_ready: { service: string; amountCents: number };
   quote_adjusted: { service: string; amountCents: number };
@@ -96,6 +100,7 @@ type Definition<K extends EmailTemplate> = {
 };
 
 const PORTAL: Cta = { label: "Open your portal", path: "/portal" };
+const TRACK_JOB: Cta = { label: "Track your job", path: "/portal" };
 const REVIEW_QUOTES: Cta = { label: "Review in dashboard", path: "/admin/quotes" };
 const OPEN_BOOKINGS: Cta = { label: "Open bookings", path: "/admin/bookings" };
 const OPEN_CALENDAR: Cta = { label: "Open calendar", path: "/admin/calendar" };
@@ -106,48 +111,97 @@ const who = (name?: string | null) => name?.trim() || "A customer";
 export const TEMPLATES: { [K in EmailTemplate]: Definition<K> } = {
   quote_received: {
     audience: "customer",
-    cta: PORTAL,
-    subject: (d) => `Thank you for your ${d.service} enquiry`,
-    preheader: (d) =>
-      moneyRange(d.estimateLowCents, d.estimateHighCents)
-        ? "Here's your estimate and the window you picked."
-        : "We'll price this one by hand and come back to you.",
+    // Not "Open your portal": at this stage the portal says "We're putting your
+    // quote together" and there is nothing to act on. A button promising more
+    // than the page delivers is worse than a modest one that matches it.
+    cta: TRACK_JOB,
+    // The subject leads with the estimate, not with thanks. "Thank you for your
+    // enquiry" was the subject, the heading *and* the opening sentence, so the
+    // first thirty words of the email told the reader nothing the subject line
+    // hadn't already said twice.
+    subject: (d) => {
+      const range = moneyRange(d.estimateLowCents, d.estimateHighCents);
+      return range
+        ? `Your ${d.service} estimate — ${range}`
+        : `We're pricing your ${d.service}`;
+    },
+    preheader: (d) => {
+      const window = slotWindow(d.slotStart, d.slotEnd);
+      return window
+        ? `${window} is held for you. Fixed price within one business day.`
+        : "Your fixed price is usually with you within one business day.";
+    },
     blocks: (d) => {
       const range = moneyRange(d.estimateLowCents, d.estimateHighCents);
-      return [
-        { kind: "heading", text: "Thank you for your enquiry" },
+      const window = slotWindow(d.slotStart, d.slotEnd);
+      const day = weekdayOf(d.slotStart);
+
+      // Typed as nullable so the held-window note can drop out entirely when
+      // there's no slot, rather than rendering an empty reassurance.
+      const blocks: (Block | null)[] = [
+        { kind: "eyebrow", text: "Enquiry received" },
+        { kind: "heading", text: "We're pricing your job" },
         {
+          // The one-business-day promise already exists on the portal
+          // (lib/bookings/journey.ts, the `enquiry` headline). It was missing
+          // from the email, where the customer is actually waiting — so the two
+          // surfaces made different promises and the vaguer one went to the inbox.
           kind: "para",
-          text: `Thank you for your interest in ${BRAND.name}. We've received your ${d.service} enquiry and it's with our team now.`,
+          text: `Thanks — your ${d.service} enquiry is with us. We price every job by hand, so your fixed price is usually with you within one business day.`,
         },
         {
           kind: "facts",
           rows: [
             { label: "Job", value: d.service },
-            { label: "Estimate", value: range },
-            { label: "Preferred window", value: slotWindow(d.slotStart, d.slotEnd) },
+            { label: "Your window", value: window },
+            { label: "Reference", value: d.reference ?? null },
           ],
-        },
-        {
-          kind: "para",
-          text: "One of our team will be in touch shortly to confirm the details — by phone or here in the app, whichever suits you best.",
-        },
-        {
-          kind: "para",
-          text: BUSINESS.phone
-            ? `If you'd like to talk it through sooner, call us on ${BUSINESS.phone} and we'll walk you through it.`
-            : "If you'd like to talk it through sooner, message us in your portal and we'll walk you through it.",
         },
         range
           ? {
-              kind: "note",
-              text: "That estimate is indicative — the fixed price we send next is the one that counts, and there's nothing to pay until you accept it.",
+              kind: "highlight",
+              label: "Ballpark estimate",
+              value: range,
+              caveat: "Indicative only — fixed price sent next",
             }
           : {
-              kind: "note",
-              text: "This one needs a custom quote, so we'll price it by hand rather than give you an instant figure. Nothing to pay until you accept it.",
+              kind: "highlight",
+              label: "Your price",
+              value: "Quoted by hand",
+              caveat: "This one needs a proper look before we put a number on it",
             },
+        // A slot sitting at `enquiry` already blocks that window for everyone
+        // else (the wizard's busy query excludes only cancelled bookings), so
+        // this is a statement of fact, not a nicety. "Preferred window" made a
+        // held slot sound like a request in a queue.
+        window
+          ? {
+              kind: "note",
+              text: "That window is held for you while we price the job — nobody else can book it.",
+            }
+          : null,
+        {
+          kind: "steps",
+          title: "What happens next",
+          items: [
+            day
+              ? `We confirm your ${day} window — by phone or in your portal.`
+              : "We confirm your arrival window — by phone or in your portal.",
+            "You get a fixed price in your portal — no more ranges.",
+            "You accept or reschedule. Nothing is charged until you accept.",
+          ],
+        },
+        {
+          // "One of our team will be in touch" made a sole trader sound like a
+          // call centre — and contradicted the portal, which promises no phone
+          // tree and the person doing the job.
+          kind: "para",
+          text: BUSINESS.phone
+            ? `Want to talk it through sooner? Call ${formatPhone(BUSINESS.phone)} — you'll get the person who'd be doing the work, not a phone tree.`
+            : "Want to talk it through sooner? Message us in your portal and we'll walk you through it.",
+        },
       ];
+      return blocks.filter((b): b is Block => b !== null);
     },
   },
 
