@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, LogOut, Settings } from "lucide-react";
+import { ArrowRight, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { navigateAfterAuth } from "@/lib/auth/navigate";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -21,6 +22,7 @@ export default function MobileMenu({
   links: { href: string; label: string }[];
   email: string | null;
 }) {
+  const isAdmin = useIsAdmin(email);
 
   async function signOut() {
     const supabase = createClient();
@@ -71,6 +73,14 @@ export default function MobileMenu({
               {email ? (
                 <div className="space-y-1">
                   <p className="truncate px-1 pb-1 text-xs text-muted-foreground">{email}</p>
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="flex items-center gap-2 py-2 text-base font-medium text-foreground"
+                    >
+                      <LayoutDashboard className="size-4" /> Admin dashboard
+                    </Link>
+                  )}
                   <Link
                     href="/portal/settings"
                     className="flex items-center gap-2 py-2 text-base font-medium text-foreground"
