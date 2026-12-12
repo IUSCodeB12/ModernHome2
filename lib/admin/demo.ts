@@ -1,6 +1,7 @@
 import { addDays } from "date-fns";
 import type { Answers } from "@/lib/quote/estimate";
 import type { Tables } from "@/lib/database.types";
+import type { AnalyticsStats } from "@/lib/admin/analytics-data";
 
 /**
  * Demo fixtures for the admin dashboard when Supabase env vars aren't set.
@@ -109,4 +110,53 @@ export function demoQuotes(): AdminQuoteRow[] {
       },
     },
   ];
+}
+
+/**
+ * Plausible-looking analytics for previewing /admin/analytics without a
+ * database. Deterministic (no Math.random) so the preview doesn't jump on
+ * every refresh.
+ */
+export function demoAnalytics(range: number): AnalyticsStats {
+  const daily = Array.from({ length: range }, (_, i) => {
+    const day = addDays(now, i - range + 1);
+    const weekend = day.getDay() === 0 || day.getDay() === 6;
+    const visitors = Math.round(18 + 8 * Math.sin(i / 3) + (weekend ? 9 : 0) + i * 0.2);
+    return {
+      day: day.toISOString().slice(0, 10),
+      visitors,
+      pageviews: Math.round(visitors * 2.6),
+    };
+  });
+  const visitors = daily.reduce((s, d) => s + d.visitors, 0);
+  const pageviews = daily.reduce((s, d) => s + d.pageviews, 0);
+  const totals = {
+    visitors,
+    pageviews,
+    quoteStarts: Math.round(visitors * 0.14),
+    quoteSubmits: Math.round(visitors * 0.045),
+  };
+  const share = (items: [string, number][]) =>
+    items.map(([label, pct]) => ({ label, value: Math.round(visitors * pct) }));
+
+  return {
+    totals,
+    previous: {
+      visitors: Math.round(visitors * 0.86),
+      pageviews: Math.round(pageviews * 0.9),
+      quoteStarts: Math.round(totals.quoteStarts * 0.8),
+      quoteSubmits: Math.round(totals.quoteSubmits * 1.1),
+    },
+    daily,
+    pages: share([
+      ["/", 0.9], ["/services", 0.42], ["/quote", 0.18], ["/services/tv-wall-mounting", 0.16],
+      ["/gallery", 0.14], ["/services/led-strip-lighting", 0.08],
+    ]).map((p) => ({ ...p, value: Math.round(p.value * 1.6) })),
+    sources: share([
+      ["google", 0.48], ["direct", 0.27], ["facebook", 0.12], ["instagram", 0.07], ["hipages", 0.04],
+    ]),
+    devices: share([["mobile", 0.68], ["desktop", 0.27], ["tablet", 0.05]]),
+    browsers: share([["Safari", 0.46], ["Chrome", 0.41], ["Samsung Internet", 0.07], ["Edge", 0.06]]),
+    locations: share([["VIC, AU", 0.83], ["NSW, AU", 0.07], ["QLD, AU", 0.04]]),
+  };
 }

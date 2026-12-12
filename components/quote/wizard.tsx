@@ -15,6 +15,7 @@ import {
   type WizardState,
 } from "@/lib/quote/wizard-state";
 import { submitQuoteRequest } from "@/app/(site)/quote/actions";
+import { track } from "@/lib/analytics/client";
 import { clearPhotos } from "@/components/quote/photo-store";
 import { QuoteSuccess } from "@/components/quote/quote-success";
 import { StepService } from "@/components/quote/step-service";
@@ -163,6 +164,7 @@ export function QuoteWizard({ data }: { data: QuoteWizardData }) {
         return;
       }
 
+      track("quote_submit");
       clearWizardState();
       clearPhotos();
       setDone({ demo: result.demo ?? false });
@@ -209,6 +211,8 @@ export function QuoteWizard({ data }: { data: QuoteWizardData }) {
             photos={data.photos}
             selectedId={state.serviceId}
             onSelect={(s) => {
+              // Re-picks are fine: the dashboard counts one start per visitor per day.
+              track("quote_start");
               // Changing service resets answers/photos for a clean slate.
               if (s.id !== state.serviceId) {
                 clearPhotos();

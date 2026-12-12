@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BarChart3,
   Calendar,
   CalendarCheck,
   FileText,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { Logo } from "@/components/site/logo";
+import { NoTrackFlag } from "@/components/admin/no-track-flag";
 
 export const metadata = {
   title: "Admin",
@@ -31,6 +33,7 @@ const sidebarLinks = [
   { href: "/admin/showcase", label: "Homepage showcase", icon: LayoutPanelTop },
   { href: "/admin/invoices", label: "Invoices", icon: Receipt },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -60,6 +63,7 @@ export default function AdminLayout({
       </aside>
       <main className="flex-1 p-6">{children}</main>
       <Toaster richColors position="top-right" />
+      <NoTrackFlag />
     </div>
   );
 }

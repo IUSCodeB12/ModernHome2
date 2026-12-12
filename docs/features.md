@@ -92,6 +92,18 @@ Enquiry → quote → accept → deposit → job → invoice → receipt.
 - **Logic:** `lib/auth/{roles,redirect,navigate}.ts`, `lib/supabase/{server,client,middleware}.ts`,
   `lib/admin/guard.ts` (`assertAdmin` — role + aal2)
 
+## Site analytics (admin-only, cookie-free)
+- **Collect:** `components/site/page-tracker.tsx` (mounted in the site layout) and
+  `track()` calls in `components/quote/wizard.tsx` → `lib/analytics/client.ts` →
+  `app/api/track/route.ts` (service-role insert). Opening the admin sets
+  `components/admin/no-track-flag.tsx` so the owner isn't counted.
+- **Logic:** `lib/analytics/{parse,visitor-id,schema}.ts` (pure + tested). Visitor id =
+  daily-rotating hash, IP never stored.
+- **DB:** `supabase/migrations/20261212120000_site_analytics.sql` — `site_events`,
+  `site_stats()` + `site_live_visitors()` RPCs (admin-checked).
+- **Admin:** `.../analytics/{page,actions}.ts`, `components/admin/analytics/*`,
+  `lib/admin/analytics-data.ts`
+
 ## Account settings (customer)
 - `app/(site)/portal/settings/{page,actions}.ts`, `components/portal/settings-form.tsx`
 
