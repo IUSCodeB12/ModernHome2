@@ -617,6 +617,54 @@ export type Database = {
         }
         Relationships: []
       }
+      site_events: {
+        Row: {
+          browser: string | null
+          country: string | null
+          created_at: string
+          device: string | null
+          id: number
+          path: string
+          referrer_host: string | null
+          region: string | null
+          source: string
+          type: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          visitor_id: string
+        }
+        Insert: {
+          browser?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: never
+          path: string
+          referrer_host?: string | null
+          region?: string | null
+          source?: string
+          type: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          visitor_id: string
+        }
+        Update: {
+          browser?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: never
+          path?: string
+          referrer_host?: string | null
+          region?: string | null
+          source?: string
+          type?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       theme_settings: {
         Row: {
           id: boolean
@@ -674,6 +722,8 @@ export type Database = {
     }
     Functions: {
       is_admin: { Args: never; Returns: boolean }
+      site_live_visitors: { Args: never; Returns: number }
+      site_stats: { Args: { p_from: string; p_to: string }; Returns: Json }
     }
     Enums: {
       booking_status:

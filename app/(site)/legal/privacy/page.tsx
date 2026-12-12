@@ -232,6 +232,15 @@ export default function PrivacyPage() {
           If that changes we will update this policy and ask for your consent where
           required.
         </p>
+        <p>
+          To understand how the site is used, we keep our own simple, cookie-free
+          visit statistics: the page viewed, the website that referred you, your
+          device type and browser, and your approximate country and state. We do
+          not store your IP address. Visits are counted using an anonymous code
+          that changes every day, so they can&apos;t be linked to you or across
+          days. These statistics stay in our own systems and are never shared or
+          sold.
+        </p>
       </Section>
 
       <Section id="security" number="Section 8" title="How we protect it">

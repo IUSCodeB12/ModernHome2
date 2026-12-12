@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/site-header";
+import { PageTracker } from "@/components/site/page-tracker";
 import { FloatingCta } from "@/components/site/floating-cta";
 import { Logo } from "@/components/site/logo";
 import { BUSINESS } from "@/lib/business";
@@ -40,6 +42,9 @@ export default function SiteLayout({
         {children}
       </main>
       <FloatingCta />
+      <Suspense fallback={null}>
+        <PageTracker />
+      </Suspense>
 
       <footer className="border-t bg-muted/30">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:grid-cols-4">

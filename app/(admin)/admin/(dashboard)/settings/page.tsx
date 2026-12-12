@@ -11,8 +11,8 @@ export default function AdminSettingsPage() {
 
       {/*
        * The theme editor lives on its own route rather than inline: it wants
-       * the full width for a live preview beside the controls, and the sidebar
-       * is already eleven items long without adding a twelfth.
+       * the full width for a live preview beside the controls. It also has its
+       * own sidebar entry under Website; this card stays as a second way in.
        */}
       <Link
         href="/admin/settings/theme"

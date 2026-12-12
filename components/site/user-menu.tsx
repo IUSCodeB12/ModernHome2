@@ -2,9 +2,10 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { CalendarCheck, LogOut, Settings } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { navigateAfterAuth } from "@/lib/auth/navigate";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,7 @@ function initials(email: string): string {
 
 export function UserMenu({ email }: { email: string }) {
   const [pending, startTransition] = useTransition();
+  const isAdmin = useIsAdmin(email);
 
   function signOut() {
     startTransition(async () => {
@@ -48,6 +50,16 @@ export function UserMenu({ email }: { email: string }) {
           {email}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {isAdmin && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/admin" className="font-medium">
+                <LayoutDashboard className="size-4" /> Admin dashboard
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem asChild>
           <Link href="/portal">
             <CalendarCheck className="size-4" /> My bookings
