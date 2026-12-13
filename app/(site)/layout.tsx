@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/site-header";
 import { PageTracker } from "@/components/site/page-tracker";
+import { ContactList } from "@/components/site/contact-list";
 import { FloatingCta } from "@/components/site/floating-cta";
 import { Logo } from "@/components/site/logo";
 import { BUSINESS } from "@/lib/business";
@@ -47,7 +48,7 @@ export default function SiteLayout({
       </Suspense>
 
       <footer className="border-t bg-muted/30">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:grid-cols-4">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3 sm:col-span-1">
             <Logo size="sm" wordmark="plain" />
             <p className="text-sm text-muted-foreground">
@@ -76,7 +77,7 @@ export default function SiteLayout({
            */}
           <div className="space-y-2.5 text-sm text-muted-foreground">
             <p className="font-medium text-foreground">Contact</p>
-            {BUSINESS.phone && <p>{BUSINESS.phone}</p>}
+            <ContactList />
             {BUSINESS.email && <p>{BUSINESS.email}</p>}
             <p>Servicing {BUSINESS.serviceArea}</p>
           </div>

@@ -15,6 +15,9 @@ import { localBusinessLd } from "@/lib/seo/json-ld";
 // immediate; this is just a safety net.
 export const revalidate = 3600;
 
+// Title and description come from the root layout's defaults.
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   const { services, featured, heroSlides, showcase } = await getHomeData();
 

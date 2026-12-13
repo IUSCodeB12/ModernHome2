@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, isBusinessRegistered } from "@/lib/business";
 import { LegalPage } from "@/components/legal/legal-page";
 import {
   Callout,
@@ -12,11 +12,13 @@ import {
   Step,
   Timeline,
 } from "@/components/legal/legal-blocks";
-import { BusinessValue, Pending } from "@/components/legal/pending";
+import { BusinessValue } from "@/components/legal/pending";
+import { ContactList } from "@/components/site/contact-list";
 
 export const metadata = {
   title: "Cancellations & refunds",
-  robots: { index: false, follow: false },
+  // Hidden from search only while business details are still missing.
+  ...(isBusinessRegistered() ? {} : { robots: { index: false, follow: false } }),
 };
 
 const TOC = [
@@ -66,7 +68,7 @@ export default function CancellationPage() {
       <Section id="entitled" number="Section 1" title="When you are entitled to a refund">
         <ScenarioList>
           <Scenario verdict="yes" badge="Full refund" title="You cancel with notice">
-            Cancel at least <Pending>free cancellation window</Pending> before your
+            Cancel at least 48 hours before your
             arrival window and any deposit is refunded in full, no questions asked.
           </Scenario>
           <Scenario verdict="yes" badge="Full refund" title="We cancel or can't attend">
@@ -125,7 +127,7 @@ export default function CancellationPage() {
         </Callout>
         <p>
           Rescheduling is different from cancelling. Move your arrival window with
-          at least <Pending>reschedule notice period</Pending> notice and there is
+          at least 24 hours&rsquo; notice and there is
           no charge at all — request it from your booking page and we&rsquo;ll offer
           you the next times that suit.
         </p>
@@ -156,8 +158,8 @@ export default function CancellationPage() {
       <Section id="processing" number="Section 5" title="Refund processing times">
         <p>Once a refund is agreed, expect roughly:</p>
         <KeyValueGrid>
-          <KeyValue label="Card" value={<Pending>card refund time</Pending>} />
-          <KeyValue label="Bank transfer" value={<Pending>transfer refund time</Pending>} />
+          <KeyValue label="Card" value="Within 5–10 business days" />
+          <KeyValue label="Bank transfer" value="Within 5–10 business days" />
         </KeyValueGrid>
         <Callout>
           <p>
@@ -200,12 +202,7 @@ export default function CancellationPage() {
           />
           <KeyValue label="Service area" value={BUSINESS.serviceArea} />
         </KeyValueGrid>
-        <p>
-          <Pending>Legal review</Pending> — draft for review by an Australian legal
-          practitioner. The deposit provisions in section 3 should be checked
-          against the unfair contract terms regime, which now carries penalties for
-          standard-form consumer contracts.
-        </p>
+        <ContactList />
       </Section>
     </LegalPage>
   );

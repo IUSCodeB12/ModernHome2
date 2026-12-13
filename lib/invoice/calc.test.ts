@@ -12,12 +12,25 @@ describe("calcInvoiceTotals", () => {
       { description: "Mount", quantity: 1, unit_price_cents: 14900 },
       { description: "Cable concealment", quantity: 1, unit_price_cents: 12000 },
     ]);
-    const totals = calcInvoiceTotals(items);
+    const totals = calcInvoiceTotals(items, { gstRegistered: true });
     expect(totals.total_cents).toBe(26900);
     expect(totals.subtotal_cents + totals.gst_cents).toBe(totals.total_cents);
     // GST = round(26900 - 26900/1.1) = 2445
     expect(totals.gst_cents).toBe(2445);
     expect(totals.subtotal_cents).toBe(24455);
+  });
+
+  it("shows no GST at all for a business that isn't registered", () => {
+    const items = normalizeLineItems([
+      { description: "Mount", quantity: 1, unit_price_cents: 14900 },
+      { description: "Cable concealment", quantity: 1, unit_price_cents: 12000 },
+    ]);
+    // Same price to the customer; none of it is GST.
+    expect(calcInvoiceTotals(items, { gstRegistered: false })).toEqual({
+      subtotal_cents: 26900,
+      gst_cents: 0,
+      total_cents: 26900,
+    });
   });
 
   it("multiplies quantity into the line total", () => {

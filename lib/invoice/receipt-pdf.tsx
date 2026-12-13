@@ -147,7 +147,8 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
             {ISSUER.email && <Text style={s.muted}>{ISSUER.email}</Text>}
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={s.h}>{paid ? "Receipt" : "Tax Invoice"}</Text>
+            {/* Only a bill that carries GST may call itself a tax invoice. */}
+            <Text style={s.h}>{paid ? "Receipt" : data.gstCents > 0 ? "Tax Invoice" : "Invoice"}</Text>
             <Text>{data.invoiceNumber}</Text>
             <Text style={s.muted}>Issued {data.issuedAt}</Text>
             {paid && <Text style={s.paidBadge}>PAID{data.paidAt ? ` · ${data.paidAt}` : ""}</Text>}
@@ -179,14 +180,18 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
         </View>
 
         <View style={s.totals}>
-          <View style={s.totalRow}>
-            <Text style={s.muted}>Subtotal (ex GST)</Text>
-            <Text>{aud(data.subtotalCents)}</Text>
-          </View>
-          <View style={s.totalRow}>
-            <Text style={s.muted}>GST (10%)</Text>
-            <Text>{aud(data.gstCents)}</Text>
-          </View>
+          {data.gstCents > 0 && (
+            <>
+              <View style={s.totalRow}>
+                <Text style={s.muted}>Subtotal (ex GST)</Text>
+                <Text>{aud(data.subtotalCents)}</Text>
+              </View>
+              <View style={s.totalRow}>
+                <Text style={s.muted}>GST (10%)</Text>
+                <Text>{aud(data.gstCents)}</Text>
+              </View>
+            </>
+          )}
           <View style={s.grand}>
             <Text>Total</Text>
             <Text>{aud(data.totalCents)}</Text>

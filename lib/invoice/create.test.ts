@@ -46,7 +46,7 @@ describe("buildInvoiceItems", () => {
 
   it("produces totals whose GST split reconciles", () => {
     const items = buildInvoiceItems([], 52000, "LED Strip Lighting");
-    const t = calcInvoiceTotals(items);
+    const t = calcInvoiceTotals(items, { gstRegistered: true });
     expect(t.subtotal_cents + t.gst_cents).toBe(t.total_cents);
     expect(t.total_cents).toBe(52000);
     expect(t.gst_cents).toBe(4727);

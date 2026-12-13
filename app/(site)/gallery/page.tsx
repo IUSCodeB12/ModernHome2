@@ -11,9 +11,10 @@ import { getGalleryItems } from "@/lib/gallery/data";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Our work",
+  title: "Our work — TV walls, cabinets & LED lighting in Melbourne",
   description:
-    "Finished installations from our recent jobs — TV walls, floating and showcase cabinets, and LED strip lighting. Browse the work, then get a fixed price for yours.",
+    "Finished installations from recent Melbourne jobs — TV walls, floating and showcase cabinets, and LED strip lighting. Browse the work, then get a fixed price for yours.",
+  alternates: { canonical: "/gallery" },
 };
 
 const NOTES = [

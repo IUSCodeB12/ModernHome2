@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS, contractingName } from "@/lib/business";
+import { BUSINESS, contractingName, invoiceTitle, isBusinessRegistered } from "@/lib/business";
 import { LegalPage } from "@/components/legal/legal-page";
 import {
   Bullet,
@@ -12,11 +12,13 @@ import {
   Step,
   Timeline,
 } from "@/components/legal/legal-blocks";
-import { BusinessValue, Pending } from "@/components/legal/pending";
+import { BusinessValue } from "@/components/legal/pending";
+import { ContactList } from "@/components/site/contact-list";
 
 export const metadata = {
   title: "Terms of trade",
-  robots: { index: false, follow: false },
+  // Hidden from search only while business details are still missing.
+  ...(isBusinessRegistered() ? {} : { robots: { index: false, follow: false } }),
 };
 
 const TOC = [
@@ -174,13 +176,9 @@ export default function TermsOfTradePage() {
         <p>
           Some services — LED strip lighting and hard-wired heaters in particular —
           involve electrical work. That work is performed by a registered electrical
-          contractor (
-          <BusinessValue
-            value={BUSINESS.electricalLicence}
-            label="electrical contractor registration"
-          />
-          ) and you will be issued the certificate of electrical safety required in{" "}
-          {BUSINESS.jurisdiction}.
+          contractor. Once it is complete, you will be issued the certificate of
+          electrical safety required in {BUSINESS.jurisdiction}, which includes the
+          contractor&rsquo;s registration number.
         </p>
         <p>
           Plug-in appliances and standard mounts don&rsquo;t require this, and we
@@ -195,7 +193,8 @@ export default function TermsOfTradePage() {
           invoice.
         </p>
         <p>
-          We issue a tax invoice and receipt to your account, which you can download
+          We issue {invoiceTitle() === "Tax invoice" ? "a tax invoice" : "an invoice"}{" "}
+          and receipt to your account, which you can download
           at any time from <Link href="/portal">my bookings</Link>. Title in any
           goods we supply stays with us until you have paid in full.
         </p>
@@ -286,15 +285,11 @@ export default function TermsOfTradePage() {
             value={<BusinessValue value={BUSINESS.email} label="contact email" />}
           />
         </KeyValueGrid>
+        <ContactList />
         <p>
           If any part of these terms is unenforceable, the rest continues to apply.
           We may update these terms, but the version you accepted when you booked is
           the one that governs your job.
-        </p>
-        <p>
-          <Pending>Legal review</Pending> — draft for review by an Australian legal
-          practitioner. Sections 9 and 10 in particular should be checked against
-          the unfair contract terms provisions of the Australian Consumer Law.
         </p>
       </Section>
     </LegalPage>

@@ -20,20 +20,46 @@ const BUSINESS_LD = {
   region: "AU",
 } as const;
 
-/** LocalBusiness — describes the tradie business itself (site-wide). */
+/** Stable id so Service entries can point at the one business node. */
+const BUSINESS_ID = `${SITE_URL}/#business`;
+
+/** "VIC" / "NSW / QLD" → ISO 3166-2 codes for a contactPoint's areaServed. */
+function regionCodes(region: string): string[] {
+  return region.split("/").map((r) => `AU-${r.trim()}`);
+}
+
+/**
+ * LocalBusiness — describes the tradie business itself (site-wide). Phone,
+ * locality and contacts are what Google's local results match on; omitted
+ * fields (email, ABN) are left out rather than faked.
+ */
 export function localBusinessLd() {
   return {
     "@context": "https://schema.org",
     "@type": "HomeAndConstructionBusiness",
+    "@id": BUSINESS_ID,
     name: BUSINESS_LD.name,
     url: SITE_URL,
     image: `${SITE_URL}/opengraph-image`,
-    areaServed: BUSINESS_LD.areaServed,
+    logo: `${SITE_URL}/icon.png`,
+    ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}),
+    ...(BUSINESS.email ? { email: BUSINESS.email } : {}),
+    ...(BUSINESS.abn ? { taxID: `ABN ${BUSINESS.abn}` } : {}),
+    areaServed: { "@type": "City", name: "Melbourne" },
     address: {
       "@type": "PostalAddress",
+      addressLocality: "Melbourne",
       addressRegion: "VIC",
       addressCountry: BUSINESS_LD.region,
     },
+    contactPoint: BUSINESS.contacts.map((c) => ({
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      name: c.name,
+      telephone: c.phone,
+      areaServed: regionCodes(c.region),
+      availableLanguage: "en-AU",
+    })),
     priceRange: "$$",
   };
 }
@@ -50,7 +76,12 @@ export function serviceLd(service: ServiceWithQuestions) {
       `Fixed-price ${service.name} in ${BUSINESS_LD.areaServed}, booked online.`,
     url: `${SITE_URL}/services/${service.slug}`,
     areaServed: BUSINESS_LD.areaServed,
-    provider: { "@type": "HomeAndConstructionBusiness", name: BUSINESS_LD.name, url: SITE_URL },
+    provider: {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": BUSINESS_ID,
+      name: BUSINESS_LD.name,
+      url: SITE_URL,
+    },
     offers: {
       "@type": "Offer",
       price: price.toFixed(2),

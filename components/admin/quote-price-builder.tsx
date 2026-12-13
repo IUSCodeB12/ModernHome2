@@ -108,8 +108,9 @@ export function QuotePriceBuilder({
         <DialogHeader>
           <DialogTitle>Adjust quote</DialogTitle>
           <DialogDescription>
-            Build the final quote from line items. Prices are GST-inclusive —
-            the 10% component is shown below, not added on top.
+            Build the final quote from line items. Prices are what the customer
+            pays — GST is never added on top (and shown below only once the
+            business is GST-registered).
           </DialogDescription>
         </DialogHeader>
 
@@ -197,14 +198,20 @@ export function QuotePriceBuilder({
         />
 
         <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Subtotal (ex GST)</span>
-            <span className="tabular-nums">{formatAud(totals.subtotal_cents)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">GST (10%)</span>
-            <span className="tabular-nums">{formatAud(totals.gst_cents)}</span>
-          </div>
+          {totals.gst_cents > 0 ? (
+            <>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal (ex GST)</span>
+                <span className="tabular-nums">{formatAud(totals.subtotal_cents)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">GST (10%)</span>
+                <span className="tabular-nums">{formatAud(totals.gst_cents)}</span>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Not registered for GST — no GST charged.</p>
+          )}
           <div className="flex justify-between font-semibold">
             <span>Total</span>
             <span className="tabular-nums">{formatAud(totals.total_cents)}</span>

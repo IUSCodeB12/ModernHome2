@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Download, ExternalLink, FileText } from "lucide-react";
 import { formatAud } from "@/lib/quote/estimate";
+import { telHref } from "@/lib/business";
 import type { LineItem } from "@/lib/invoice/calc";
 
 export type PortalInvoice = {
@@ -71,7 +72,7 @@ export function InvoiceCard({
         {phone && (
           <p className="mt-2 text-sm text-muted-foreground">
             Need it now? Call{" "}
-            <a href={`tel:${phone}`} className="font-medium text-foreground underline">
+            <a href={telHref(phone)} className="font-medium text-foreground underline">
               {phone}
             </a>
             .
@@ -81,7 +82,7 @@ export function InvoiceCard({
     );
   }
 
-  const label = invoice.paid ? "Receipt" : "Tax invoice";
+  const label = invoice.paid ? "Receipt" : invoice.gstCents > 0 ? "Tax invoice" : "Invoice";
 
   return (
     <section className="rounded-xl border bg-card p-5">
@@ -116,8 +117,12 @@ export function InvoiceCard({
       </div>
 
       <div className="mt-4 space-y-1.5 border-t pt-4 text-sm">
-        <Row label="Subtotal (ex GST)" value={formatAud(invoice.subtotalCents)} muted />
-        <Row label="GST (10%)" value={formatAud(invoice.gstCents)} muted />
+        {invoice.gstCents > 0 && (
+          <>
+            <Row label="Subtotal (ex GST)" value={formatAud(invoice.subtotalCents)} muted />
+            <Row label="GST (10%)" value={formatAud(invoice.gstCents)} muted />
+          </>
+        )}
         <Row label="Total" value={formatAud(invoice.totalCents)} strong />
         {invoice.depositCreditCents > 0 && (
           <Row

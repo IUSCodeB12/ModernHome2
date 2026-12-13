@@ -64,14 +64,18 @@ export function QuoteSummary({
             ))}
           </ul>
           <div className="divide-y border-t bg-muted/30 px-3">
-            <div className="flex justify-between py-1.5 text-sm text-muted-foreground">
-              <span>Subtotal (ex GST)</span>
-              <span className="tabular-nums">{formatAud(totals.subtotal_cents)}</span>
-            </div>
-            <div className="flex justify-between py-1.5 text-sm text-muted-foreground">
-              <span>GST (10%)</span>
-              <span className="tabular-nums">{formatAud(totals.gst_cents)}</span>
-            </div>
+            {totals.gst_cents > 0 && (
+              <>
+                <div className="flex justify-between py-1.5 text-sm text-muted-foreground">
+                  <span>Subtotal (ex GST)</span>
+                  <span className="tabular-nums">{formatAud(totals.subtotal_cents)}</span>
+                </div>
+                <div className="flex justify-between py-1.5 text-sm text-muted-foreground">
+                  <span>GST (10%)</span>
+                  <span className="tabular-nums">{formatAud(totals.gst_cents)}</span>
+                </div>
+              </>
+            )}
             <div
               className={cn(
                 "flex justify-between py-2 text-sm font-semibold",

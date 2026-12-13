@@ -67,11 +67,21 @@ const headline = `${BRAND.name} — ${BRAND.tagline}`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: headline,
+    // The tab/search title leads with what people actually type ("TV wall
+    // mounting Melbourne"); the brand tagline stays on the social cards below.
+    default: `TV Wall Mounting, Cabinets & LED Lighting in Melbourne · ${BRAND.name}`,
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "Trusted local tradies for TV mounting, cabinets, LED lighting and heating. Get an instant, fixed-price quote online and book a time that suits — no callout fees.",
+    "Fixed-price TV wall mounting, floating and showcase cabinets, LED strip lighting and heater installation across Greater Melbourne. Get an instant quote online and book a 2-hour arrival window — no callout fee.",
+  // Set GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION in Vercel to the
+  // codes Search Console and Bing Webmaster Tools give you; absent = no tag.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
   applicationName: BRAND.name,
   keywords: [
     "TV wall mounting",

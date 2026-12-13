@@ -32,11 +32,20 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
   if (!service) return { title: "Service not found" };
+  // "TV Wall Mounting Melbourne — from $149": the service, the place and the
+  // price are what searchers compare on. Custom jobs have no base price, so
+  // they get no "from".
+  const cents = service.base_price_cents ?? 0;
+  const from =
+    cents > 0
+      ? ` — from ${formatAud(cents)}${service.price_unit === "per_metre" ? " per metre" : ""}`
+      : "";
   return {
-    title: service.name,
-    description:
-      service.description ??
-      `Get an instant, fixed-price quote for ${service.name} and book online.`,
+    title: `${service.name} Melbourne${from}`,
+    description: `${
+      service.description ?? `Professional ${service.name.toLowerCase()}.`
+    } Servicing Greater Melbourne. Get an instant, fixed-price quote and book online.`,
+    alternates: { canonical: `/services/${service.slug}` },
   };
 }
 

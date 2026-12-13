@@ -158,14 +158,20 @@ export function InvoiceEditor({
         <CataloguePicker onAdd={addLine} />
 
         <div className="rounded-lg bg-muted/50 p-3 text-sm">
-          <div className="flex justify-between text-muted-foreground">
-            <span>Subtotal (ex GST)</span>
-            <span>{formatAud(totals.subtotal_cents)}</span>
-          </div>
-          <div className="flex justify-between text-muted-foreground">
-            <span>GST (10%)</span>
-            <span>{formatAud(totals.gst_cents)}</span>
-          </div>
+          {totals.gst_cents > 0 ? (
+            <>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Subtotal (ex GST)</span>
+                <span>{formatAud(totals.subtotal_cents)}</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>GST (10%)</span>
+                <span>{formatAud(totals.gst_cents)}</span>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Not registered for GST — no GST charged.</p>
+          )}
           <div className="mt-1 flex justify-between font-semibold">
             <span>Total</span>
             <span>{formatAud(totals.total_cents)}</span>
