@@ -4,7 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -122,8 +123,12 @@ export function BookingsView({ bookings: initial }: { bookings: AdminBookingRow[
   const [activeId, setActiveId] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<AdminBookingRow | null>(null);
   const [, startTransition] = useTransition();
+  // Mouse drags after a 6px move. Touch needs a 250ms press first, so a swipe
+  // across the board scrolls it instead of picking up whichever card the
+  // finger landed on.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } })
   );
 
   const byStatus = useMemo(() => {
@@ -193,6 +198,9 @@ export function BookingsView({ bookings: initial }: { bookings: AdminBookingRow[
 
       {view === "board" ? (
         <DndContext
+          // A fixed id keeps dnd-kit's aria-describedby the same on server and
+          // client; its auto-incremented one caused a hydration mismatch.
+          id="bookings-board"
           sensors={sensors}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}

@@ -28,7 +28,7 @@ export function LiveVisitors() {
   const live = (count ?? 0) > 0;
 
   return (
-    <div className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm">
+    <div className="flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm">
       <span className="relative flex size-2.5">
         {live && (
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />

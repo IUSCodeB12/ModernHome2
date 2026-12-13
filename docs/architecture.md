@@ -28,6 +28,12 @@ Browser ──▶ RSC page (server) ──▶ Supabase (RLS as user)
 4. Mutations are server actions colocated as `app/**/actions.ts`; they validate with zod,
    write via the appropriate client, then `revalidatePath`. The admin dashboard also uses
    Supabase **Realtime** for live updates.
+5. **Function region is pinned to `sin1`** (`vercel.json`), next to the Supabase database
+   in Singapore (ap-southeast-1). Vercel's default is `iad1` (US East), which put every
+   query from a dynamic page on a ~230 ms trans-Pacific round trip — an admin page making
+   four or five sequential calls took over a second before rendering. Static marketing
+   pages are served from the CDN edge and are unaffected. If the database ever moves,
+   move this with it.
 
 ## Data access layers
 
