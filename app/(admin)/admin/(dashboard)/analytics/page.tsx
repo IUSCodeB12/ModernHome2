@@ -48,7 +48,7 @@ export default async function AdminAnalyticsPage({
               : "Cookie-free visitor stats. Visits from this browser aren't counted."}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <LiveVisitors />
           <nav className="flex rounded-lg border p-0.5 text-sm" aria-label="Date range">
             {ANALYTICS_RANGES.map((r) => (
@@ -56,7 +56,7 @@ export default async function AdminAnalyticsPage({
                 key={r}
                 href={`/admin/analytics?range=${r}`}
                 aria-current={r === range ? "page" : undefined}
-                className={`rounded-md px-3 py-1 transition-colors ${r === range ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+                className={`whitespace-nowrap rounded-md px-3 py-1 transition-colors ${r === range ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {r} days
               </Link>

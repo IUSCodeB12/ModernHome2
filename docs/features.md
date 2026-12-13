@@ -103,6 +103,7 @@ Enquiry → quote → accept → deposit → job → invoice → receipt.
   `site_stats()` + `site_live_visitors()` RPCs (admin-checked).
 - **Admin:** `.../analytics/{page,actions}.ts`, `components/admin/analytics/*`,
   `lib/admin/analytics-data.ts`
+- **Next upgrades:** `docs/analytics-roadmap.md`
 
 ## Account settings (customer)
 - `app/(site)/portal/settings/{page,actions}.ts`, `components/portal/settings-form.tsx`

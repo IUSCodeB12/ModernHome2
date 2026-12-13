@@ -12,7 +12,7 @@ export default async function ThemeSettingsPage() {
   const data = await getThemeEditorData();
 
   return (
-    <div className="-m-6 flex h-screen flex-col p-6">
+    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col p-4 md:-m-6 md:h-screen md:p-6">
       <Link
         href="/admin/settings"
         className="mb-3 inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
