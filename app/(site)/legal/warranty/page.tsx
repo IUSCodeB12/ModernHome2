@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS, contractingName } from "@/lib/business";
+import { BUSINESS, contractingName, isBusinessRegistered } from "@/lib/business";
 import { LegalPage } from "@/components/legal/legal-page";
 import {
   Callout,
@@ -12,11 +12,13 @@ import {
   Step,
   Timeline,
 } from "@/components/legal/legal-blocks";
-import { BusinessValue, Pending } from "@/components/legal/pending";
+import { BusinessValue } from "@/components/legal/pending";
+import { ContactList } from "@/components/site/contact-list";
 
 export const metadata = {
   title: "Workmanship warranty",
-  robots: { index: false, follow: false },
+  // Hidden from search only while business details are still missing.
+  ...(isBusinessRegistered() ? {} : { robots: { index: false, follow: false } }),
 };
 
 const TOC = [
@@ -62,7 +64,7 @@ export default function WarrantyPage() {
 
       <Section id="covered" number="Section 1" title="What is covered">
         <p>
-          For <Pending>warranty period</Pending> from the day we complete your job:
+          For 12 months from the day we complete your job:
         </p>
         <ScenarioList>
           <Scenario verdict="yes" badge="Covered" title="Fixings that work loose">
@@ -122,7 +124,7 @@ export default function WarrantyPage() {
           </Step>
           <Step step="Step 2 — We respond">
             We&rsquo;ll come back to you within{" "}
-            <Pending>warranty response time</Pending> and tell you whether
+            2 business days and tell you whether
             it&rsquo;s covered.
           </Step>
           <Step step="Step 3 — We book a return visit">
@@ -176,13 +178,7 @@ export default function WarrantyPage() {
           />
           <KeyValue label="Service area" value={BUSINESS.serviceArea} />
         </KeyValueGrid>
-        <p>
-          <Pending>Legal review</Pending> — draft for review by an Australian legal
-          practitioner. A voluntary warranty of this kind is a &ldquo;warranty
-          against defects&rdquo; under the Australian Consumer Law and must carry
-          prescribed wording; that requirement should be confirmed before
-          publication.
-        </p>
+        <ContactList />
       </Section>
     </LegalPage>
   );

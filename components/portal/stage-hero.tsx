@@ -4,7 +4,11 @@ import { PortalStatus } from "@/components/portal/portal-status";
 import { stageStyle } from "@/components/portal/stage-theme";
 import type { Headline, Journey } from "@/lib/bookings/journey";
 import type { BookingStatus } from "@/lib/bookings/status";
+import { BUSINESS } from "@/lib/business";
 import { cn } from "@/lib/utils";
+
+/** Only a GST-registered business may say its price includes GST. */
+const GST_NOTE = BUSINESS.gstRegistered ? ", GST included" : "";
 
 /** Pre-formatted in Australia/Melbourne by the caller. */
 export type ArrivalParts = {
@@ -114,12 +118,12 @@ function Centrepiece({
 
     case "quoted":
       return amount ? (
-        <Money amount={amount} caption="Fixed price, GST included" accent={accentText} />
+        <Money amount={amount} caption={`Fixed price${GST_NOTE}`} accent={accentText} />
       ) : null;
 
     case "invoiced":
       return amount ? (
-        <Money amount={amount} caption="Total due, GST included" accent={accentText} />
+        <Money amount={amount} caption={`Total due${GST_NOTE}`} accent={accentText} />
       ) : null;
 
     case "approved":

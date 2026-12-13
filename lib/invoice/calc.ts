@@ -1,3 +1,5 @@
+import { BUSINESS } from "@/lib/business";
+
 export type LineItem = {
   description: string;
   quantity: number;
@@ -32,13 +34,19 @@ export function lineItemTotal(quantity: number, unitPriceCents: number): number 
  * Totals for a set of line items. Prices are treated as GST-inclusive
  * (standard for AU consumer quotes): subtotal is the ex-GST portion and
  * gst is the 1/11th component, so subtotal + gst = sum of line totals.
+ *
+ * When the business isn't GST-registered there is no GST component at all —
+ * the customer pays the same total, but none of it may be described as GST.
  */
-export function calcInvoiceTotals(items: LineItem[]): InvoiceTotals {
+export function calcInvoiceTotals(
+  items: LineItem[],
+  { gstRegistered = BUSINESS.gstRegistered }: { gstRegistered?: boolean } = {}
+): InvoiceTotals {
   const total = items.reduce(
     (sum, item) => sum + lineItemTotal(item.quantity, item.unit_price_cents),
     0
   );
-  const gst = Math.round(total - total / (1 + GST_RATE));
+  const gst = gstRegistered ? Math.round(total - total / (1 + GST_RATE)) : 0;
   return {
     subtotal_cents: total - gst,
     gst_cents: gst,

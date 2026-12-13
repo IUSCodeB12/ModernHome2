@@ -1,5 +1,5 @@
-import { Phone } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
+import { ContactList } from "@/components/site/contact-list";
 import { formatAud } from "@/lib/quote/estimate";
 
 /**
@@ -67,24 +67,17 @@ export function JobAside({
       )}
 
       {/*
-       * One tradie, one mobile. Anything that goes wrong here — wrong address,
-       * wrong day, a question about the price — is fixed by a phone call, so
-       * the number belongs on the page rather than behind a contact form.
+       * Anything that goes wrong here — wrong address, wrong day, a question
+       * about the price — is fixed by a phone call, so the numbers belong on
+       * the page rather than behind a contact form.
        */}
-      {BUSINESS.phone && (
+      {BUSINESS.contacts.length > 0 && (
         <div className="rounded-xl border border-dashed p-5">
           <p className="text-sm font-medium">Something not right?</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Call us and we&apos;ll sort it — no phone tree, it rings the person doing
-            the job.
+            Call the person looking after your region — no phone tree.
           </p>
-          <a
-            href={`tel:${BUSINESS.phone}`}
-            className="mt-3 inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-brand"
-          >
-            <Phone className="size-4" />
-            {BUSINESS.phone}
-          </a>
+          <ContactList showLead={false} className="mt-3 text-sm text-muted-foreground" />
         </div>
       )}
     </aside>

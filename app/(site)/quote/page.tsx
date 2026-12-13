@@ -11,9 +11,10 @@ import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Get an instant quote",
+  title: "Instant fixed-price quote — Melbourne home installs",
   description:
-    "Answer a few questions, add photos and lock in a 2-hour arrival window. Fixed-price quote in minutes — no callout fees.",
+    "Answer a few questions, add photos and lock in a 2-hour arrival window. A fixed-price quote for TV mounting, cabinets, LED lighting or heaters in minutes — no callout fee.",
+  alternates: { canonical: "/quote" },
 };
 
 async function getWizardData(): Promise<QuoteWizardData> {

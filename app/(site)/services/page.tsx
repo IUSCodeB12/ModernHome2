@@ -13,9 +13,10 @@ import { CtaFinale } from "@/components/home/cta-finale";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Services & pricing",
+  title: "Services & prices in Melbourne",
   description:
-    "Browse our home installation services — TV mounting, floating cabinets, showcase cabinets, LED strip lighting and heater installation. Fixed prices, instant online quotes.",
+    "TV wall mounting, floating and showcase cabinets, LED strip lighting and heater installation in Melbourne — with prices shown up front. Fixed-price quotes online in minutes.",
+  alternates: { canonical: "/services" },
 };
 
 function unitSuffix(unit: string): string {

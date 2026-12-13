@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS, contractingName } from "@/lib/business";
+import { BUSINESS, contractingName, isBusinessRegistered } from "@/lib/business";
 import { LegalPage } from "@/components/legal/legal-page";
 import {
   Bullet,
@@ -12,11 +12,13 @@ import {
   Tile,
   TileGrid,
 } from "@/components/legal/legal-blocks";
-import { BusinessValue, Pending } from "@/components/legal/pending";
+import { BusinessValue } from "@/components/legal/pending";
+import { ContactList } from "@/components/site/contact-list";
 
 export const metadata = {
   title: "Privacy policy",
-  robots: { index: false, follow: false },
+  // Hidden from search only while business details are still missing.
+  ...(isBusinessRegistered() ? {} : { robots: { index: false, follow: false } }),
 };
 
 const TOC = [
@@ -363,9 +365,12 @@ export default function PrivacyPage() {
           <Bullet>
             <strong>ABN:</strong> <BusinessValue value={BUSINESS.abn} label="ABN" />
           </Bullet>
-          <Bullet>
-            <strong>ACN:</strong> <BusinessValue value={BUSINESS.acn} label="ACN" />
-          </Bullet>
+          {/* Only companies have an ACN; a sole trader or partnership has none. */}
+          {BUSINESS.acn && (
+            <Bullet>
+              <strong>ACN:</strong> {BUSINESS.acn}
+            </Bullet>
+          )}
           <Bullet>
             <strong>Email:</strong>{" "}
             <BusinessValue value={BUSINESS.email} label="contact email" />
@@ -374,10 +379,7 @@ export default function PrivacyPage() {
             <strong>Service area:</strong> {BUSINESS.serviceArea}
           </Bullet>
         </Bullets>
-        <p>
-          <Pending>Legal review</Pending> — this document is a draft prepared for
-          review by an Australian legal practitioner before it is relied upon.
-        </p>
+        <ContactList />
       </Section>
     </LegalPage>
   );
